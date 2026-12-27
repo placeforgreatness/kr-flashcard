@@ -72,6 +72,9 @@ mark{background:none;color:var(--d);box-shadow:inset 0 -.42em var(--t)}
 del{color:#b3324f}
 .help{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}.help button{color:var(--d);font-size:15px}.help .on{background:var(--t)}
 .note{font-size:15px;text-align:start;background:var(--t);border-radius:16px;padding:12px 16px;width:100%}
+.face dl{margin:0;width:100%;text-align:start}.face dt{font-size:14px;color:var(--soft)}.face dd{margin:0 0 12px;font-size:clamp(19px,4.4vw,24px);line-height:1.45;font-weight:700}.face dl~.vi{text-align:start;width:100%}
+#clue{color:var(--d);font-size:15px}.clue{margin:0;padding:12px 16px 12px 36px;text-align:start;background:var(--t);border-radius:16px;font-size:15px}
+.alts{width:100%;text-align:start}.alts div{display:flex;gap:6px;align-items:flex-start;border-top:1px solid var(--line);padding:8px 0}.alts p{padding-top:8px;font-size:18px;font-weight:600;line-height:1.45}.alts small{display:block;font-size:14px;font-weight:400;color:var(--soft)}.alts button{color:var(--d);flex:none}
 .act{padding-top:18px}
 #ask{display:flex;gap:10px;flex-wrap:wrap}#ask input{flex:1 1 200px;min-height:56px;border:0;border-radius:16px;padding:0 18px;background:#fff;font-size:18px}
 #ask button{flex:1 0 auto;min-height:56px;border-radius:16px}
@@ -144,14 +147,14 @@ del{color:#b3324f}
  </form>
 </section>
 </main>
-<script src="topics.js?v=2"></script>
+<script src="topics.js?v=4"></script>
 <script src="config.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
 const TONE=[['#e6defa','#5b45a0'],['#ffe0dc','#a13c40'],['#d3eee4','#1d6a55'],['#d9e9fb','#2a5c96'],['#fdeabf','#7d5510'],['#fadcec','#95366c']];
 // Giãn dần: nhớ đúng hạn lần thứ 1, 2, 3… thì gặp lại sau bấy nhiêu ngày
-const STEPS=[1,3,7,14,30,60],AUDIO=window.AUDIO||{},SLOW=window.SLOW||{};
+const STEPS=[1,3,7,14,30,60],AUDIO=window.AUDIO||{},SLOW=window.SLOW||{},ALT=window.ALT||{};
 const MIN=6e4,GRADES=[{t:'Học lại',i:'clock',s:'30p',a:'gặp lại sau 30 phút'},{t:'Ôn lại',i:'clock',s:'30p',a:'gặp lại sau 30 phút'},{t:'Đã nhớ',i:'cal',s:'1 ngày',a:'gặp lại sau 1 ngày'}];
 const KEY='kinh-ngu-flashcard-v2',OLD='kinh-ngu-flashcard-v1';
 const esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';'),ic=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -248,8 +251,8 @@ function drawStudy(){
  $('tolist').style.visibility=all?'hidden':'';if(t)$('tolist').href='#the-'+t.id;
  const c=byId(queue[0]);
  if(c){const cloze=!c.q&&/{/.test(c.a[0]);
-  $('deck').innerHTML=`<div id="card" tabindex="-1"><div class="face" id="f">${dots(c)}<p class="task">${c.task||(c.q?(c.s==='k'?'Đổi sang kính ngữ':'Đổi câu này'):cloze?'Điền vào chỗ trống':'Câu này nghĩa là gì?')}</p>${c.from==='vi'?`<p class="big ask">${esc(c.vi)}</p>`:`<p class="big${size([c.q||c.a[0]])}" lang="ko">${c.q?esc(c.q):gap(c.a[0])}</p>${c.q||cloze?`<p class="vi">${esc(c.qv||c.vi)}</p>`:''}`}</div><div class="face back" id="b"></div></div>`;
-  swipe($('card'));fillBack(c)}
+  $('deck').innerHTML=`<div id="card" tabindex="-1"><div class="face" id="f">${dots(c)}<p class="task">${c.task||(c.q?(c.s==='k'?'Đổi sang kính ngữ':'Đổi câu này'):cloze?'Điền vào chỗ trống':'Câu này nghĩa là gì?')}</p>${c.from==='vi'?`<p class="big ask">${esc(c.vi)}</p>`:`<p class="big${size([c.q||c.a[0]])}" lang="ko">${c.q?esc(c.q):gap(c.a[0])}</p>${c.q||cloze?`<p class="vi">${esc(c.qv||c.vi)}</p>`:''}`}${c.steps?`<button id="clue" aria-expanded="false">${ic('bulb')}Gợi ý các ý cần nói</button><ol class="clue" id="clues" hidden>${c.steps.map(x=>`<li>${esc(x[0])}</li>`).join('')}</ol>`:''}</div><div class="face back" id="b"></div></div>`;
+  swipe($('card'));fillBack(c);if($('clue'))$('clue').onclick=()=>{const h=$('clues').hidden=!$('clues').hidden;$('clue').setAttribute('aria-expanded',!h)}}
  else{const w=cardsOf(topic).filter(c=>!isNew(c)&&p[c.id].d<day0(1)).map(c=>p[c.id].d).sort((x,y)=>x-y);
   $('deck').innerHTML=`<div class="done"><h2>Xong lượt này</h2><p class="vi">${w.length?`${w.length} thẻ sẽ tự quay lại, sớm nhất lúc ${hm(w[0])}.`:`Thẻ gần nhất quay lại sau ${days(Math.min(...cardsOf(topic).map(c=>p[c.id]?.d??Infinity)))} ngày.`}</p><button class="main" id="again">Luyện lại ngay</button><a class="b" href="#thu-vien">Chọn chủ đề khác</a></div>`;
   $('again').onclick=()=>{touched=true;start(true)}}
@@ -257,8 +260,11 @@ function drawStudy(){
 // Câu dài hoặc nhiều đáp án thì chữ nhỏ hơn để vừa thẻ
 const size=a=>{const n=a.join('').length;return n>95?' s':n>34?' m':''};
 function fillBack(c){
- $('b').innerHTML=`${c.q?`<p class="from" lang="ko">${esc(c.q)}</p>`:''}${c.a.map(x=>`<p class="big${size(c.a)}" lang="ko">${lit(x)}</p>`).join('')}${check(c)}<p class="vi">${esc(c.vi)}</p><div class="help">${AUDIO[c.id]||ko||tts?`<button id="say">${ic('sound')}Nghe</button><button id="slow">${ic('slow')}Chậm</button>`:''}${c.n?`<button id="tip" aria-expanded="${noteOpen}">${ic('bulb')}Ghi chú</button>`:''}</div><p class="typed" id="oops" role="status" hidden>Khung xem này chặn âm thanh. Tải file về rồi mở bằng Chrome hoặc Edge.</p>${c.n?`<p class="note" id="note" ${noteOpen?'':'hidden'}>${esc(c.n)}</p>`:''}`;
+ const fold=ALT[c.id]?.length,main=fold?c.a.slice(0,1):c.a,vis=c.steps?c.vi.split(' / '):[c.vi];
+ $('b').innerHTML=`${c.q?`<p class="from" lang="ko">${esc(c.q)}</p>`:''}${c.steps?`<dl>${c.steps.map(x=>`<dt>${esc(x[0])}</dt><dd lang="ko">${lit(x[1])}</dd>`).join('')}</dl>`:main.map(x=>`<p class="big${size(main)}" lang="ko">${lit(x)}</p>`).join('')}${check(c)}<p class="vi">${esc(vis[0])}</p><div class="help">${AUDIO[c.id]||ko||tts?`<button id="say">${ic('sound')}Nghe</button><button id="slow">${ic('slow')}Chậm</button>`:''}${c.n?`<button id="tip" aria-expanded="${noteOpen}">${ic('bulb')}Ghi chú</button>`:''}${fold?`<button id="more2" aria-expanded="false">${ic('plus')}Cách nói khác (${fold})</button>`:''}</div>${fold?`<div class="alts" id="alts" hidden>${c.a.slice(1).map((x,i)=>`<div><button class="ico" data-alt="${i}" aria-label="Nghe cách nói này">${ic('sound')}</button><p lang="ko">${lit(x)}${vis[i+1]?`<small lang="vi">${esc(vis[i+1])}</small>`:''}</p></div>`).join('')}</div>`:''}<p class="typed" id="oops" role="status" hidden>Khung xem này chặn âm thanh. Tải file về rồi mở bằng Chrome hoặc Edge.</p>${c.n?`<p class="note" id="note" ${noteOpen?'':'hidden'}>${esc(c.n)}</p>`:''}`;
  if($('say')){$('say').onclick=()=>speak(c);$('slow').onclick=()=>speak(c,true)}
+ if($('more2'))$('more2').onclick=()=>{const h=$('alts').hidden=!$('alts').hidden;$('more2').setAttribute('aria-expanded',!h)};
+ for(const b of $('b').querySelectorAll('[data-alt]'))b.onclick=()=>{hush();au.src=ALT[c.id][b.dataset.alt];au.play().catch(()=>{})};
  if($('tip'))$('tip').onclick=()=>{noteOpen=!noteOpen;$('note').hidden=!noteOpen;$('tip').setAttribute('aria-expanded',noteOpen)}}
 function side(){const c=byId(queue[0]);if(c){const n=days(plan(c,2).d),k=$('rate').lastElementChild;k.querySelector('span').textContent=n+' ngày';k.setAttribute('aria-label',`Đã nhớ, gặp lại sau ${n} ngày`);$('card').classList.toggle('up',flipped);$('f').inert=flipped;$('b').inert=!flipped}
  $('ask').hidden=!c||flipped;$('rate').hidden=!c||!flipped;$('typed').hidden=!c||!canType(c);$('flip').textContent=c&&canType(c)?'Kiểm tra':'Lật thẻ';
@@ -269,7 +275,7 @@ function swipe(el){let x=null,dx=0;
  el.onpointerdown=e=>{slid=false;if(e.pointerType==='touch'&&flipped&&!e.target.closest('button')){x=e.clientX;dx=0}};
  el.onpointermove=e=>{if(x===null)return;dx=e.clientX-x;if(Math.abs(dx)>10){slid=true;el.classList.add('drag');el.style.transform=`translateX(${dx}px) rotateY(180deg)`}};
  el.onpointerup=el.onpointercancel=e=>{if(x===null)return;x=null;el.classList.remove('drag');el.style.transform='';if(e.type==='pointerup'&&Math.abs(dx)>90)rate(dx>0?2:0)};
- el.onclick=e=>{if(slid){slid=false;return}if(!e.target.closest('button,.note')&&!String(getSelection()))turn()}}
+ el.onclick=e=>{if(slid){slid=false;return}if(!e.target.closest('button,.note,.alts,.clue')&&!String(getSelection()))turn()}}
 function turn(){const c=byId(queue[0]);if(!c)return;touched=true;if(!flipped)fillBack(c);flipped=!flipped;side();if(flipped&&auto&&$('say'))speak(c);else hush();$('card').focus({preventScroll:true})}
 function rate(g){const c=byId(queue[0]);if(!c||!flipped)return;const now=Date.now();
  last={id:c.id,was:p[c.id],queue:[...queue]};p[c.id]={...plan(c,g),r:now,t:now};queue.shift();step()}
