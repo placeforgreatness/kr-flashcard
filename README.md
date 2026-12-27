@@ -6,7 +6,7 @@ Thư viện flashcard tiếng Hàn theo chủ đề, có âm thanh và lịch l�
 |---|---|
 | `topics.js` | Chủ đề và thẻ. Sửa hoặc thêm nội dung ở đây |
 | `index.html` | Giao diện và cách học |
-| `audio/`, `audio-slow/` | Âm thanh theo id thẻ (giọng máy) |
+| `audio/`, `audio-slow/` | Âm thanh theo id thẻ (giọng máy, 1 đến 52) |
 | `config.js` | Cấu hình Firebase để đồng bộ |
 | `sync.js`, `firestore.rules` | Đăng nhập Google, đồng bộ và quyền truy cập dữ liệu |
 
