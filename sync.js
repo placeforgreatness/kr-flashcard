@@ -30,6 +30,7 @@ if (config) {
   const problems = {
     'auth/popup-blocked': 'Trình duyệt đã chặn cửa sổ đăng nhập. Cho phép cửa sổ bật lên rồi bấm lại.',
     'auth/unauthorized-domain': 'Tên miền này chưa được thêm vào Authorized domains trong Firebase.',
+    'auth/operation-not-allowed': 'Đăng nhập Google chưa được bật trong Firebase (Authentication > Sign-in method).',
     'auth/network-request-failed': 'Không có kết nối mạng. Kiểm tra mạng rồi bấm lại.',
   };
   button.onclick = async () => {
