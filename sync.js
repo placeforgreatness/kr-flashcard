@@ -12,7 +12,7 @@ if (config) {
     return {
       // merge: hai máy cùng ghi thì chỉ đổi đúng thẻ của mình. Chủ đề tự thêm thì thay cả tài liệu.
       doc: id => ({
-        set: v => fs.setDoc(fs.doc(col, id), v, { merge: id === 'flashcards' }),
+        set: v => fs.setDoc(fs.doc(col, id), v, { merge: id === 'flashcards' || id === 'notes' }),
         update: v => fs.setDoc(fs.doc(col, id), v, { merge: true }),
       }),
       onSnapshot: (next, error) => fs.onSnapshot(col, { includeMetadataChanges: true }, next, error),
